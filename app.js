@@ -52,7 +52,7 @@ var T = {
   err:'حصلت مشكلة، جرّب تاني.',errLogin:'الرقم أو كلمة السر غلط.',errExists:'الحساب ده موجود من قبل، سجّل دخول.',errPhone:'اكتب رقم تلفون صاح.',errPass:'كلمة السر لازم 6 حروف أو أكتر.',
   errTitle:'اكتب اسم المنتج.',errPrice:'اكتب السعر.',errPhoto:'أضف صورة واحدة على الأقل.',suspended:'حسابك موقوف. تواصل مع إدارة السوق.',
   posted:'منتجك اتنشر!',saved:'اتحفظ.',loading:'جاري التحميل…',notFound:'المنتج ده ما موجود أو اتمسح.',ago:['قبل ','ساعة','يوم','دقيقة','هسع'],
-  review:'تقييم'},
+  review:'تقييم',install:'ثبّت التطبيق في تلفونك',installSub:'بيظهر زي أي تطبيق في شاشتك، ومجاني.',iosInstall:'في الآيفون: اضغط زر المشاركة (المربع بالسهم) وبعدها «إضافة إلى الشاشة الرئيسية».',otherInstall:'من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة للشاشة الرئيسية».',installed:'التطبيق اتثبّت! لقاه في شاشة تلفونك.'},
  fr:{brand:'Souq El Watan',tag:'Tout le Tchad dans un seul marché',langBtn:'ع',searchPh:'Rechercher… téléphone, moto, voile',
   warn:"Conseil : n'envoyez jamais d'argent avant d'avoir vu le produit. Le paiement se fait directement avec le vendeur.",
   categories:'Catégories',offers:'Offres et promotions',featured:'À la une',featuredBadge:'À la une',latest:'Nouveautés',seeAll:'Tout voir',
@@ -76,7 +76,7 @@ var T = {
   err:'Un problème est survenu, réessayez.',errLogin:'Numéro ou mot de passe incorrect.',errExists:'Ce compte existe déjà, connectez-vous.',errPhone:'Numéro de téléphone invalide.',errPass:'Le mot de passe doit avoir au moins 6 caractères.',
   errTitle:'Indiquez le nom du produit.',errPrice:'Indiquez le prix.',errPhoto:'Ajoutez au moins une photo.',suspended:"Votre compte est suspendu. Contactez l'administration.",
   posted:'Votre produit est en ligne !',saved:'Enregistré.',loading:'Chargement…',notFound:"Ce produit n'existe pas ou a été supprimé.",ago:['il y a ','h','j','min',"à l'instant"],
-  review:'avis'}
+  review:'avis',install:'Installer l\'application',installSub:'Elle apparaît comme une vraie application sur votre écran. Gratuit.',iosInstall:'Sur iPhone : touchez le bouton Partager puis « Sur l\'écran d\'accueil ».',otherInstall:'Dans le menu du navigateur (⋮), choisissez « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',installed:'Application installée ! Retrouvez-la sur votre écran.'}
 };
 
 var ICON = {
@@ -150,11 +150,27 @@ function card(p) {
 }
 function grid(list) { return list.length ? '<div class="grid">' + list.map(card).join('') + '</div>' : '<div class="empty">' + t().noResults + '</div>'; }
 
+/* ---------------- install (PWA) ---------------- */
+var deferredPrompt = null;
+function isStandalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function installBox() {
+  if (isStandalone()) return '';
+  var x = t(), h = '<div class="box row" style="border:2px solid var(--gold);gap:12px"><img src="icon.png" alt="" width="48" height="48" style="border-radius:12px"><span style="flex:1;min-width:160px"><b style="display:block">' + x.install + '</b>';
+  if (deferredPrompt) return h + '<span class="small muted">' + x.installSub + '</span></span><button type="button" class="sbtn gold" data-a="install" style="height:44px">' + x.install.split(' ')[0] + '</button></div>';
+  return h + '<span class="small muted">' + (isIOS() ? x.iosInstall : x.otherInstall) + '</span></span></div>';
+}
+function refreshInstall() { var el = document.getElementById('installSlot'); if (el) el.innerHTML = installBox(); }
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; refreshInstall(); });
+window.addEventListener('appinstalled', function () { deferredPrompt = null; refreshInstall(); toast(t().installed); });
+if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+
 /* ---------------- views ---------------- */
 async function vHome() {
   var x = t();
   var h = '<div class="stack">';
   h += '<a class="searchbar" href="#/search">' + svg(ICON.search, 20) + '<span>' + x.searchPh + '</span></a>';
+  h += '<div id="installSlot">' + installBox() + '</div>';
   h += '<div class="warn">' + svg(ICON.shield, 22, '#8A5A00') + '<span>' + x.warn + '</span></div>';
   h += '<section class="stack" style="gap:10px"><h2>' + x.categories + '</h2><div class="cats">';
   CATS.slice(0, 8).forEach(function (c) { h += '<button type="button" class="cat" data-a="cat" data-id="' + c.id + '"><span class="ic" style="background:' + c.tint + '">' + svg(c.icon, 28, '#1B1F2E') + '</span>' + L(c) + '</button>'; });
@@ -352,6 +368,7 @@ async function vAccount() {
     '<label class="field">' + x.phone + '<input id="prphone" type="tel" dir="ltr" value="' + esc(me.phone || '') + '"></label>' +
     '<label class="field">' + x.city + '<select id="prcity">' + CITIES.map(function (c) { return '<option value="' + c.id + '"' + (me.city === c.id ? ' selected' : '') + '>' + L(c) + '</option>'; }).join('') + '</select></label>' +
     '<button type="submit" class="btn">' + x.save + '</button></form></details>';
+  h += '<div id="installSlot">' + installBox() + '</div>';
   h += '<button type="button" class="btn ghost" data-a="lang">' + (S.lang === 'ar' ? 'Français' : 'العربية') + '</button>';
   h += '<button type="button" class="btn ghost-red" data-a="logout">' + x.logout + '</button></div>';
   setApp(h);
@@ -585,6 +602,9 @@ document.addEventListener('click', async function (e) {
   switch (a) {
     case 'lang': S.lang = S.lang === 'ar' ? 'fr' : 'ar'; localSet('souq_lang', S.lang); route(); break;
     case 'close': modal(''); break;
+    case 'install':
+      if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (er) {} deferredPrompt = null; refreshInstall(); }
+      break;
     case 'cat': S.filters.cat = id; S.filters.q = ''; location.hash = '#/search'; break;
     case 'fcat': S.filters.cat = id; vSearch(); break;
     case 'fsort': S.filters.sort = id; vSearch(); break;

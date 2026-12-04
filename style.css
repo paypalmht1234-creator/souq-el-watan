@@ -43,7 +43,7 @@ h2{margin:0;font-size:18px}
 .b-gold{background:var(--gold);color:var(--ink)}
 .b-red{background:#C62828;color:#fff}
 .strike{text-decoration:line-through;color:var(--muted);font-size:13px}
-.searchbar{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--muted);text-align:start}
+.searchbar{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--muted);text-align:start}
 .searchbar input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--ink)}
 .warn{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FFF4D6;border:1px solid #F0D27A;color:#5C3D00;font-size:14px;line-height:1.6}
 .field{display:grid;gap:5px;font-size:14px;font-weight:600}
