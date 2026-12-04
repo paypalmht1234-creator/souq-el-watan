@@ -1,0 +1,9 @@
+{
+  "name": "سوق الوطن – Souq El Watan",
+  "short_name": "سوق الوطن",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0A1630",
+  "theme_color": "#0A1630",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
